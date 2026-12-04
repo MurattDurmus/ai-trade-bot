@@ -825,14 +825,14 @@
         "haftalik_onceki_yesil": false,
         "haftalik_kapanis": 60013.02,
         "haftalik_son_mum": "2026-11-29",
-        "atr": 2729.868214943095,
-        "kapanis": 59696.32,
-        "onceki_kapanis": 59612.76,
-        "gun": "2026-12-01",
+        "atr": 2971.301596673358,
+        "kapanis": 52853.16,
+        "onceki_kapanis": 58934.83,
+        "gun": "2026-12-03",
         "model": 1,
-        "haber": 0.257,
+        "haber": -0.268,
         "karar": "YOK",
         "gerekce": "Alım yok: fiyat haftalık çizginin altında",
-        "calisma": "2026-12-02T21:31+00:00"
+        "calisma": "2026-12-04T01:03+00:00"
     }
 }
