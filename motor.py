@@ -202,6 +202,17 @@ def cdltrd_durum(gunluk):
         sonuc[f"{ad}_onceki_yesil"] = bool(h.iloc[-2] > h.iloc[-3])
         sonuc[f"{ad}_kapanis"] = float(k.iloc[-1])
         sonuc[f"{ad}_son_mum"] = k.index[-1].strftime("%Y-%m-%d")
+        # Süren (kapanmamış) mum: TradingView grafiği bunu da çizer. Karar kapanmış mumla verilir; bu yalnız uyarı içindir.
+        tum = gunluk["Close"].resample(kural).last().dropna()
+        if len(tum) > len(k) and tum.index[-1] > k.index[-1]:
+            hc = hma(tum)
+            sonuc[f"{ad}_canli_yesil"] = bool(hc.iloc[-1] > hc.iloc[-2])
+            sonuc[f"{ad}_canli_cizgi"] = float(hc.iloc[-1])
+            sonuc[f"{ad}_canli_mum"] = tum.index[-1].strftime("%Y-%m" if ad == "aylik" else "%Y-%m-%d")
+        else:
+            sonuc[f"{ad}_canli_yesil"] = sonuc[f"{ad}_yesil"]
+            sonuc[f"{ad}_canli_cizgi"] = sonuc[f"{ad}_cizgi"]
+            sonuc[f"{ad}_canli_mum"] = None
     c = gunluk["Close"]
     tr = pd.concat([gunluk["High"] - gunluk["Low"], (gunluk["High"] - c.shift()).abs(),
                     (gunluk["Low"] - c.shift()).abs()], axis=1).max(axis=1)
@@ -288,6 +299,11 @@ def main():
     print(f"   Aylık CDLTRD   ({d['aylik_son_mum']}): {'YEŞİL' if d['aylik_yesil'] else 'KIRMIZI'}   çizgi {d['aylik_cizgi']:,.0f}")
     print(f"   Haftalık CDLTRD ({d['haftalik_son_mum']}): {'YEŞİL' if d['haftalik_yesil'] else 'KIRMIZI'}   çizgi {d['haftalik_cizgi']:,.0f}"
           f"   (kapanış {'üstünde' if d['kapanis'] >= d['haftalik_cizgi'] else 'ALTINDA'})")
+    for ad, ad_tr in (("aylik", "Aylık"), ("haftalik", "Haftalık")):
+        if d[f"{ad}_canli_mum"] and d[f"{ad}_canli_yesil"] != d[f"{ad}_yesil"]:
+            print(f"⚠️ {ad_tr} CDLTRD: kapanmış mum {'YEŞİL' if d[f'{ad}_yesil'] else 'KIRMIZI'}, süren mum "
+                  f"({d[f'{ad}_canli_mum']}) {'YEŞİL' if d[f'{ad}_canli_yesil'] else 'KIRMIZI'} — grafik süren mumu gösterir; "
+                  f"bu fiyatla kapanırsa renk döner.")
 
     makro = makro_gunluk(gunluk["Close"])
     makro = makro[makro.index < bugun]                          # bugünün henüz bitmemiş makro verisini kullanma

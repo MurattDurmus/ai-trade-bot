@@ -189,10 +189,22 @@ else:
         return "🟢 Yeşil (yükseliyor)" if yesil else "🔴 Kırmızı (düşüyor)"
 
     a, b, c = st.columns(3)
-    a.markdown(f"**Aylık CDLTRD** ({sd['aylik_son_mum']} kapanışı)  \n{rozet(sd['aylik_yesil'])}  \nÇizgi: {sd['aylik_cizgi']:,.0f} $")
+    def canli(ad):
+        """Süren (kapanmamış) mum rengi; grafikle karşılaştırma için. Eski kayıtlarda alan yoksa boş döner."""
+        mum = sd.get(f"{ad}_canli_mum")
+        if not mum:
+            return ""
+        y = sd.get(f"{ad}_canli_yesil")
+        satir = f"  \nSüren mum ({mum}, canlı): {rozet(y)}, çizgi {sd.get(f'{ad}_canli_cizgi', 0):,.0f} $"
+        if y != sd[f"{ad}_yesil"]:
+            satir += "  \n⚠️ **Grafikte renk farklı görünür:** grafik süren mumu çizer; bu fiyatla kapanırsa renk döner. Motor kapanmış mumla karar verir."
+        return satir
+
+    a.markdown(f"**Aylık CDLTRD** ({sd['aylik_son_mum']} kapanışı)  \n{rozet(sd['aylik_yesil'])}  \nÇizgi: {sd['aylik_cizgi']:,.0f} $"
+               + canli("aylik"))
     alt = sd["kapanis"] < sd["haftalik_cizgi"]
     b.markdown(f"**Haftalık CDLTRD** ({sd['haftalik_son_mum']} kapanışı)  \n{rozet(sd['haftalik_yesil'])}  \n"
-               f"Çizgi: {sd['haftalik_cizgi']:,.0f} $ — kapanış {'**altında**' if alt else 'üstünde'}")
+               f"Çizgi: {sd['haftalik_cizgi']:,.0f} $ — kapanış {'**altında**' if alt else 'üstünde'}" + canli("haftalik"))
     c.markdown(f"**Model:** {'AL (1)' if sd.get('model') == 1 else 'BEKLE (0)'}  \n"
                f"**Haber skoru:** {sd.get('haber', 0):+.2f} (−1 kötü, +1 iyi)  \n"
                f"**Karar günü:** {sd['gun']} kapanışı {sd['kapanis']:,.0f} $")
