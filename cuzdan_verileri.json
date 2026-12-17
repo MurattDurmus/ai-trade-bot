@@ -821,7 +821,7 @@
         "aylik_kapanis": 59612.76,
         "aylik_son_mum": "2026-11-30",
         "aylik_canli_yesil": false,
-        "aylik_canli_cizgi": 62495.54562164503,
+        "aylik_canli_cizgi": 62466.73897229438,
         "aylik_canli_mum": "2026-12",
         "haftalik_cizgi": 60112.10941558443,
         "haftalik_yesil": false,
@@ -829,16 +829,16 @@
         "haftalik_kapanis": 47601.21,
         "haftalik_son_mum": "2026-12-13",
         "haftalik_canli_yesil": false,
-        "haftalik_canli_cizgi": 53656.365262337684,
+        "haftalik_canli_cizgi": 53627.55861298703,
         "haftalik_canli_mum": "2026-12-20",
-        "atr": 3149.356774327428,
-        "kapanis": 44306.35,
-        "onceki_kapanis": 45740.22,
-        "gun": "2026-12-15",
-        "model": 1,
-        "haber": -0.074,
+        "atr": 3130.4310118579992,
+        "kapanis": 44038.03,
+        "onceki_kapanis": 44306.35,
+        "gun": "2026-12-16",
+        "model": 0,
+        "haber": -0.057,
         "karar": "YOK",
         "gerekce": "Alım yok: fiyat haftalık çizginin altında",
-        "calisma": "2026-12-16T11:44+00:00"
+        "calisma": "2026-12-17T05:48+00:00"
     }
 }
