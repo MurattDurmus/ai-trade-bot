@@ -63,16 +63,19 @@ def _baslik():
     return {"Authorization": f"Bearer {os.environ['GH_TOKEN']}", "Accept": "application/vnd.github+json"}
 
 
-def _url():
-    return f"https://api.github.com/repos/{os.environ['GH_REPO']}/contents/{DOSYA}"
+def _url(dosya=None):
+    return f"https://api.github.com/repos/{os.environ['GH_REPO']}/contents/{dosya or DOSYA}"
 
 
-def cuzdan_oku():
-    bos = {"nakit": BASLANGIC_NAKIT, "btc": 0.0, "islem_gecmisi": [], "son_alim_fiyati": 0.0}
+def cuzdan_oku(dosya=None, bos=None):
+    bos = bos or {"nakit": BASLANGIC_NAKIT, "btc": 0.0, "islem_gecmisi": [], "son_alim_fiyati": 0.0}
     if not os.environ.get("GH_TOKEN") or not os.environ.get("GH_REPO"):
         print("⚠️ GH_TOKEN / GH_REPO yok: boş cüzdanla çalışılıyor.")
         return bos
-    r = requests.get(_url(), headers=_baslik(), timeout=30)
+    r = requests.get(_url(dosya), headers=_baslik(), timeout=30)
+    if r.status_code == 404 and dosya:
+        print(f"ℹ️ {dosya} yok: yeni kasa açılıyor.")
+        return bos
     if r.status_code != 200:
         print(f"⚠️ Cüzdan okunamadı ({r.status_code}): boş cüzdanla çalışılıyor.")
         return bos
@@ -82,13 +85,13 @@ def cuzdan_oku():
     return veri
 
 
-def cuzdan_kaydet(veri, mesaj):
-    r = requests.get(_url(), headers=_baslik(), timeout=30)
+def cuzdan_kaydet(veri, mesaj, dosya=None):
+    r = requests.get(_url(dosya), headers=_baslik(), timeout=30)
     govde = {"message": mesaj,
              "content": base64.b64encode(json.dumps(veri, ensure_ascii=False, indent=4).encode("utf-8")).decode()}
     if r.status_code == 200:
         govde["sha"] = r.json()["sha"]
-    p = requests.put(_url(), headers=_baslik(), json=govde, timeout=30)
+    p = requests.put(_url(dosya), headers=_baslik(), json=govde, timeout=30)
     print("✅ Cüzdan GitHub'a kaydedildi." if p.status_code in (200, 201) else f"❌ Kayıt hatası: {p.status_code} {p.text[:200]}")
 
 
@@ -304,6 +307,14 @@ def main():
             print(f"⚠️ {ad_tr} CDLTRD: kapanmış mum {'YEŞİL' if d[f'{ad}_yesil'] else 'KIRMIZI'}, süren mum "
                   f"({d[f'{ad}_canli_mum']}) {'YEŞİL' if d[f'{ad}_canli_yesil'] else 'KIRMIZI'} — grafik süren mumu gösterir; "
                   f"bu fiyatla kapanırsa renk döner.")
+
+    # İkinci sanal izleme kasası: dört çizgi (haftalık + %2 bant). Hata ana motoru durdurmasın.
+    try:
+        import dort_cizgi
+        dort_cizgi.calistir(gunluk, lambda f, b: cuzdan_oku(f, b),
+                            lambda v, f, m: cuzdan_kaydet(v, m, f), kuru=args.kuru)
+    except Exception as e:
+        print(f"⚠️ Dört çizgi kasası çalışmadı: {e}")
 
     makro = makro_gunluk(gunluk["Close"])
     makro = makro[makro.index < bugun]                          # bugünün henüz bitmemiş makro verisini kullanma

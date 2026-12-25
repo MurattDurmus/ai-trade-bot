@@ -33,17 +33,17 @@ HMA_UZ = 20
 
 
 # ------------------------------------------------------------------ GitHub cüzdanı
-def _istek_bilgisi():
+def _istek_bilgisi(dosya="cuzdan_verileri.json"):
     repo = st.secrets["GITHUB_REPO"]
-    return (f"https://api.github.com/repos/{repo}/contents/cuzdan_verileri.json",
+    return (f"https://api.github.com/repos/{repo}/contents/{dosya}",
             {"Authorization": f"Bearer {st.secrets['GITHUB_TOKEN']}", "Accept": "application/vnd.github+json"})
 
 
 @st.cache_data(ttl=60)
-def cuzdan_oku():
+def cuzdan_oku(dosya="cuzdan_verileri.json"):
     """(veri, hata) döndürür. Okunamazsa veri None olur."""
     try:
-        url, bas = _istek_bilgisi()
+        url, bas = _istek_bilgisi(dosya)
         r = requests.get(url, headers=bas, timeout=20)
     except Exception as e:
         return None, f"GitHub'a bağlanılamadı: {e}"
@@ -258,6 +258,31 @@ with sag:
         with st.expander(f"{ikon} {tarih_cevir(i['Tarih']):%d %b %Y} — {i['Tip']}"):
             st.write(f"Fiyat: {i['Fiyat']:,.2f} $")
             st.write(f"Tutar: {i['Tutar']:,.2f} $")
+
+st.divider()
+st.subheader("🧮 İkinci izleme kasası: dört çizgi (haftalık karar + %2 bant)")
+dv, dh = cuzdan_oku("cuzdan_dort_cizgi.json")
+if dh or not dv or not dv.get("son_durum"):
+    st.info("Kasa henüz açılmadı; motorun bir sonraki çalışmasından sonra görünecek.")
+else:
+    ds = dv["son_durum"]
+    d_top = float(dv["nakit"]) + float(dv["btc"]) * fiyat
+    k1, k2, k3 = st.columns(3)
+    k1.metric("Toplam varlık", f"${d_top:,.2f}", f"{(d_top / BASLANGIC - 1) * 100:+.2f}% (başlangıç {dv.get('baslangic', '-')})")
+    k2.metric("BTC payı (hedef)", f"{ds['pay'] * 4:.0f} / 4")
+    k3.metric("Ana motora göre", f"{(d_top - toplam):+,.2f} $")
+    st.markdown(f"**Son kapanmış hafta:** {ds['hafta']} · kapanış {ds['haftalik_kapanis']:,.0f} $")
+    st.dataframe(pd.DataFrame([{"Çizgi": v["ad"], "Değer ($)": round(v["deger"]), "Durum": "🟢 içeride" if v["icerde"] else "🔴 dışarıda",
+                                "İçeri girme eşiği (+%2)": round(v["deger"] * 1.02), "Çıkış eşiği (−%2)": round(v["deger"] * 0.98)}
+                               for v in ds["cizgiler"].values()]), hide_index=True, use_container_width=True)
+    st.caption("Kural: haftalık kapanış bir çizginin %2 üstüne çıkınca o çizgi için ¼ alınır, %2 altına inince ¼ satılır; "
+               "arada işlem yapılmaz (testere filtresi). Karar hafta kapanışında, işlem ertesi gün. Geçmiş testte (2019–24) BTC'de "
+               "en büyük düşüş %41 (F10 %68); portföy testinde F10'u geçemedi — yalnız ileriye dönük izleme. Yatırım tavsiyesi değildir.")
+    d_isl = dv.get("islem_gecmisi", [])
+    if d_isl:
+        with st.expander(f"İşlemler ({len(d_isl)})"):
+            for i in reversed(d_isl[-30:]):
+                st.write(f"{tarih_cevir(i['Tarih']):%d %b %Y} — {i['Tip']} · {i['Fiyat']:,.0f} $ · {i['Tutar']:,.2f} $")
 
 st.divider()
 st.subheader("🌍 Makro göstergeler (son 90 gün ortalamasına göre)")
