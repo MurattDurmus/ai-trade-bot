@@ -1,0 +1,37 @@
+{
+    "nakit": 10000.0,
+    "btc": 0.0,
+    "pay": 0.0,
+    "islem_gecmisi": [],
+    "baslangic": "2026-12-25",
+    "son_durum": {
+        "gun": "2026-12-25",
+        "hafta": "2026-12-20",
+        "haftalik_kapanis": 46442.97,
+        "pay": 0.0,
+        "fiyat": 49907.12,
+        "karar": "YOK",
+        "cizgiler": {
+            "ema20": {
+                "ad": "Haftalık EMA20",
+                "deger": 66123.73520385918,
+                "icerde": false
+            },
+            "cdltrd": {
+                "ad": "Haftalık CDLTRD",
+                "deger": 53885.75130562772,
+                "icerde": false
+            },
+            "sma30": {
+                "ad": "Haftalık SMA30 (Weinstein)",
+                "deger": 68856.751,
+                "icerde": false
+            },
+            "faber": {
+                "ad": "Aylık SMA10 (Faber)",
+                "deger": 70619.09599999999,
+                "icerde": false
+            }
+        }
+    }
+}
