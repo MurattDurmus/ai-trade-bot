@@ -5,26 +5,26 @@
     "islem_gecmisi": [],
     "baslangic": "2026-12-25",
     "son_durum": {
-        "gun": "2026-12-26",
-        "hafta": "2026-12-20",
-        "haftalik_kapanis": 46442.97,
+        "gun": "2026-12-27",
+        "hafta": "2026-12-27",
+        "haftalik_kapanis": 49282.2,
         "pay": 0.0,
-        "fiyat": 49345.75,
+        "fiyat": 49282.2,
         "karar": "YOK",
         "cizgiler": {
             "ema20": {
                 "ad": "Haftalık EMA20",
-                "deger": 66123.73520385918,
+                "deger": 64519.779470158304,
                 "icerde": false
             },
             "cdltrd": {
                 "ad": "Haftalık CDLTRD",
-                "deger": 53885.75130562772,
+                "deger": 48813.32545714286,
                 "icerde": false
             },
             "sma30": {
                 "ad": "Haftalık SMA30 (Weinstein)",
-                "deger": 68856.751,
+                "deger": 68043.678,
                 "icerde": false
             },
             "faber": {
